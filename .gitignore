@@ -1,0 +1,8 @@
+﻿node_modules/
+admin/.env
+.env
+*.log
+.DS_Store
+
+admin/node_modules/
+**/node_modules/

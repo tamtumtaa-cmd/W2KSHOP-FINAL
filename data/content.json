@@ -1,0 +1,160 @@
+{
+  "projects": [
+    {
+      "id": "navdaraantkari",
+      "title": "House for Mother and Daughter",
+      "thumb": "items/thumbnails/Project navdaraantkari.png",
+      "description": "",
+      "page": "projects/navdaraantkari.html"
+    },
+    {
+      "id": "shindisi",
+      "title": "House in Shindisi",
+      "thumb": "items/thumbnails/Component 2.png",
+      "description": "",
+      "page": "projects/shindisi.html"
+    },
+    {
+      "id": "bakurtsikhe",
+      "title": "Art Residency in Bakurtsikhe",
+      "thumb": "items/thumbnails/Project Bakurtsikhe.png",
+      "description": "",
+      "page": "projects/bakurtsikhe.html"
+    },
+    {
+      "id": "tsodoreti",
+      "title": "House for three families",
+      "thumb": "items/thumbnails/Project Tsodoreti.png",
+      "description": "",
+      "page": "projects/tsodoreti.html"
+    },
+    {
+      "id": "asatiani",
+      "title": "Office Building on Asatiani",
+      "thumb": "items/thumbnails/Project Asatiani.png",
+      "description": "",
+      "page": "projects/asatiani.html"
+    },
+    {
+      "id": "nikozi",
+      "title": "Nikozi Art Palace",
+      "thumb": "items/thumbnails/project art palace.png",
+      "description": "",
+      "page": "projects/nikozi.html"
+    },
+    {
+      "id": "akhasheni",
+      "title": "Pedestrian Bridge",
+      "thumb": "items/thumbnails/Project bridge.png",
+      "description": "",
+      "page": "projects/akhasheni.html"
+    },
+    {
+      "id": "testt",
+      "title": "testt",
+      "thumb": "items/projects/testt/file-1769000112331-783xd1.JPG",
+      "page": "projects/testt.html",
+      "description": "test"
+    }
+  ],
+  "exhibitions": [
+    {
+      "id": "hr",
+      "title": "hr",
+      "thumb": "items/exhibitions/hr/file-1768999646283-yrzx37.JPG",
+      "page": "exhibitions/hr.html",
+      "description": "hr"
+    },
+    {
+      "id": "ttt",
+      "title": "tt",
+      "thumb": "items/exhibitions/ttt/file-1769000205575-wt78ba.JPG",
+      "page": "exhibitions/ttt.html",
+      "description": "tt"
+    }
+  ],
+  "projectPhotos": {
+    "navdaraantkari": [
+      "items/navdaraantkari-5.png",
+      "items/navdaraantkari-4.png",
+      "items/navdaraantkari-3.png",
+      "items/navdaraantkari-2.png",
+      "items/navdaraantkari-8.png",
+      "items/navdaraantkari-7.png",
+      "items/navdaraantkari-9.png",
+      "items/navdaraantkari-1.png",
+      "items/navdaraantkari-10.png",
+      "items/navdaraantkari-6.png",
+      "items/navdaraantkari-11.png"
+    ],
+    "shindisi": [
+      "items/shindisi-1.png",
+      "items/shindisi-2.png",
+      "items/shindisi-3.png",
+      "items/shindisi-4.png",
+      "items/shindisi-5.png",
+      "items/shindisi-6.png",
+      "items/shindisi-7.png",
+      "items/shindisi-8.png",
+      "items/shindisi-9.png"
+    ],
+    "bakurtsikhe": [
+      "items/bakurtsikhe-1.png",
+      "items/bakurtsikhe-2.png",
+      "items/bakurtsikhe-3.png",
+      "items/bakurtsikhe-4.png",
+      "items/bakurtsikhe-5.png",
+      "items/bakurtsikhe-6.png",
+      "items/bakurtsikhe-7.png",
+      "items/bakurtsikhe-8.png",
+      "items/bakurtsikhe-9.png",
+      "items/bakurtsikhe-10.png"
+    ],
+    "tsodoreti": [
+      "items/tsodoreti-1.png",
+      "items/tsodoreti-2.png",
+      "items/tsodoreti-3.png",
+      "items/tsodoreti-4.png",
+      "items/tsodoreti-5.png"
+    ],
+    "asatiani": [
+      "items/asatiani-2.png",
+      "items/asatiani-3.png",
+      "items/asatiani-1.png",
+      "items/asatiani-4.png",
+      "items/asatiani-6.png",
+      "items/asatiani-5.png"
+    ],
+    "nikozi": [
+      "items/nikozi-1.png",
+      "items/nikozi-5.png",
+      "items/nikozi-3.png",
+      "items/nikozi-2.png",
+      "items/nikozi-4.png",
+      "items/nikozi-6.png",
+      "items/nikozi-7.png",
+      "items/nikozi-8.png",
+      "items/nikozi-9.png",
+      "items/nikozi-10.png",
+      "items/nikozi-11.png",
+      "items/nikozi-12.png"
+    ],
+    "akhasheni": [
+      "items/akhasheni-2.png",
+      "items/akhasheni-5.png",
+      "items/akhasheni-1.png",
+      "items/akhasheni-3.png",
+      "items/akhasheni-4.png"
+    ],
+    "testt": [
+      "items/projects/testt/file-1769000123423-9bei4p.JPG"
+    ]
+  },
+  "exhibitionPhotos": {
+    "hr": [
+      "items/exhibitions/hr/file-1768999850648-k4s330.JPG",
+      "items/exhibitions/hr/file-1769001755882-1j6165.jpg"
+    ],
+    "ttt": []
+  }
+}

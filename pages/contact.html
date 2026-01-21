@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | W2KSHOP Collective</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../script.js" defer></script>
+</head>
+<body>
+    <div class="site-wrapper">
+    <!-- ===== Page: Contact — Header / Content / Footer ===== -->
+    <!-- Header: logo + nav | Main: contact content | Footer: site-footer -->
+    <!-- Comments: replace with contact form or contact details -->
+    <header>
+    <nav class="navbar border-bottom">
+        <div class="logo">
+            <a href="../index.html">
+                <span class="logo-main">W2KSHOP</span>
+                <span class="logo-sub">collective</span>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="work.html">Work</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </nav>
+    </header>
+
+    <main>
+        <section>
+            <div class="contact-panel">
+                <form id="contact-form">
+                    <label>
+                        <span style="font-size:13px;">Name</span>
+                        <input type="text" name="name" required>
+                    </label>
+                    <label>
+                        <span style="font-size:13px;">Email</span>
+                        <input type="email" name="email" required>
+                    </label>
+                    <label>
+                        <span style="font-size:13px;">Message</span>
+                        <textarea name="message" rows="6" required></textarea>
+                    </label>
+                    <button type="submit">Send message</button>
+                    <p id="contact-success" style="display:none; color:#006600; font-weight:600; margin-top:8px;">Message sent — thanks.</p>
+                </form>
+
+                <hr style="margin:18px 0; border:none; border-top:1px solid #eee;">
+                <p>(+995) 468080</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">© W2KSHOP Collective — All rights reserved</footer>
+    </div>
+
+</body>
+</html>

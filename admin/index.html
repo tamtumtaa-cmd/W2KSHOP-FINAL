@@ -1,0 +1,641 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>W2KSHOP — Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; max-width: 1100px; margin: 0 auto; background: #f5f5f5; }
+    h1 { margin-top: 0; color: #333; }
+    section { background: white; padding: 24px; margin-bottom: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    h2 { margin-top: 0; color: #333; border-bottom: 2px solid #eee; padding-bottom: 12px; }
+    label { display: block; margin: 12px 0 6px 0; font-weight: 500; color: #555; }
+    input[type=text], input[type=file], textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; margin-bottom: 12px; }
+    input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: #999; background: #fafafa; }
+    textarea { resize: vertical; min-height: 100px; }
+    button { padding: 10px 16px; background: #333; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+    button:hover { background: #555; }
+    button.secondary { background: #999; }
+    button.secondary:hover { background: #777; }
+    button.danger { background: #d32f2f; }
+    button.danger:hover { background: #b71c1c; }
+    .success { color: #4caf50; padding: 10px; background: #e8f5e9; border-radius: 4px; margin: 12px 0; }
+    .error { color: #d32f2f; padding: 10px; background: #ffebee; border-radius: 4px; margin: 12px 0; }
+    .info { color: #1976d2; padding: 10px; background: #e3f2fd; border-radius: 4px; margin: 12px 0; }
+    .project-list { list-style: none; padding: 0; margin: 12px 0; }
+    .project-list li { padding: 12px; background: #f9f9f9; margin: 8px 0; border-radius: 4px; border-left: 4px solid #1976d2; }
+    .project-list .project-title { font-weight: 600; margin-bottom: 4px; }
+    .project-list .project-meta { font-size: 12px; color: #999; margin-bottom: 8px; }
+    .project-list .project-actions { display: flex; gap: 8px; }
+    .project-list button { margin: 0; padding: 6px 10px; font-size: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } }
+    small { color: #999; display: block; margin: 4px 0 12px 0; }
+    .photo-manager { margin-top: 20px; padding: 16px; background: #f0f0f0; border-radius: 6px; }
+    .photo-manager h3 { margin: 0 0 12px 0; font-size: 14px; color: #555; }
+    .photos-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 12px 0; }
+    .photo-item { position: relative; cursor: grab; background: white; border: 2px solid #ddd; border-radius: 4px; overflow: visible; transition: all 0.2s ease; user-select: none; }
+    .photo-item:hover { border-color: #999; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transform: translateY(-2px); }
+    .photo-item:active { cursor: grabbing; }
+    .photo-item.dragging { opacity: 0.3; transform: scale(0.9); background: #f0f0f0; border-color: #1976d2; border-width: 2px; }
+    /* keep hover visuals but remove vertical blue line indicators */
+    .photo-item.drag-over-left { background: rgba(25, 118, 210, 0.05); border-color: #e8f2ff; }
+    .photo-item.drag-over-right { background: rgba(25, 118, 210, 0.05); border-color: #e8f2ff; }
+    .photo-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    .photo-item .photo-actions { position: absolute; top: 0; right: 0; background: rgba(0,0,0,0.7); padding: 4px; border-radius: 0 0 0 4px; opacity: 0; transition: opacity 0.2s; }
+    .photo-item:hover .photo-actions { opacity: 1; }
+    .photo-item button { padding: 2px 6px; font-size: 11px; margin: 2px; }
+    .no-photos { color: #999; font-style: italic; padding: 20px; text-align: center; background: white; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>W2KSHOP — Admin Panel</h1>
+
+  <!-- Add Project (with integrated upload) -->
+  <section>
+    <h2>➕ Add Project</h2>
+    <form id="add-project">
+      <div class="form-row">
+        <div>
+          <label>📁 Thumbnail Image</label>
+          <input type="file" name="thumbFile" accept="image/*" required>
+          <small>Upload the project thumbnail</small>
+        </div>
+        <div>
+          <label>Project Name (used for URL)</label>
+          <input type="text" name="projectName" placeholder="e.g., House in Nature" required>
+          <small id="filename-preview">HTML: house-in-nature.html</small>
+        </div>
+      </div>
+      <label>Project Title (displayed on site)</label>
+      <input type="text" name="title" placeholder="e.g., House in Nature" required>
+      <label>Description (one detail per line)</label>
+      <textarea name="description" placeholder="Location: Paris&#10;Year: 2020&#10;Status: Completed" required></textarea>
+      <button type="submit">➕ Add Project</button>
+    </form>
+    <div id="project-result"></div>
+  </section>
+
+  <!-- Projects List -->
+  <section>
+    <h2>📋 Projects</h2>
+    <ul id="projects-list" class="project-list"></ul>
+    <div id="projects-loading" style="color: #999;">Loading projects...</div>
+  </section>
+
+  <!-- Add Project Photo (with integrated upload) -->
+  <section>
+    <h2>🖼️ Add Photo to Project</h2>
+    <form id="add-photo">
+      <label>📁 Photo File</label>
+      <input type="file" name="photoFile" accept="image/*" required>
+      <label>Select Project</label>
+      <select name="projectId" required><option value="">Loading…</option></select>
+      <button type="submit">➕ Add Photo</button>
+    </form>
+    <div id="photo-result"></div>
+  </section>
+
+  <!-- Add Exhibition (with integrated upload) -->
+  <section>
+    <h2>🎨 Add Exhibition</h2>
+    <form id="add-exhib">
+      <div class="form-row">
+        <div>
+          <label>📁 Thumbnail Image</label>
+          <input type="file" name="thumbFile" accept="image/*" required>
+          <small>Upload the exhibition thumbnail</small>
+        </div>
+        <div>
+          <label>Exhibition Name (used for URL)</label>
+          <input type="text" name="exhibName" placeholder="e.g., Summer Collection" required>
+          <small id="exhib-filename-preview">HTML: summer-collection.html</small>
+        </div>
+      </div>
+      <label>Exhibition Title (displayed on site)</label>
+      <input type="text" name="title" placeholder="e.g., Summer Collection" required>
+      <label>Description (one detail per line)</label>
+      <textarea name="description" placeholder="Location: Gallery XYZ&#10;Year: 2024&#10;Status: Ongoing" required></textarea>
+      <button type="submit">➕ Add Exhibition</button>
+    </form>
+    <div id="exhib-result"></div>
+  </section>
+
+  <!-- Exhibitions List -->
+  <section>
+    <h2>📋 Exhibitions</h2>
+    <ul id="exhibitions-list" class="project-list"></ul>
+    <div id="exhibitions-loading" style="color: #999;">Loading exhibitions...</div>
+  </section>
+
+  <!-- Add Exhibition Photo (with integrated upload) -->
+  <section>
+    <h2>🎞️ Add Photo to Exhibition</h2>
+    <form id="add-exhib-photo">
+      <label>📁 Photo File</label>
+      <input type="file" name="photoFile" accept="image/*" required>
+      <label>Select Exhibition</label>
+      <select name="exhibitionId" required><option value="">Loading…</option></select>
+      <button type="submit">➕ Add Photo</button>
+    </form>
+    <div id="exhib-photo-result"></div>
+  </section>
+
+  <script>
+    const el = id => document.getElementById(id);
+
+    function showMessage(elementId, message, type = 'info') {
+      const elem = el(elementId);
+      if (!elem) return;
+      const div = document.createElement('div');
+      div.className = type;
+      div.textContent = message;
+      elem.textContent = '';
+      elem.appendChild(div);
+      setTimeout(() => { if (elem.contains(div)) elem.removeChild(div); }, 4000);
+    }
+
+    function autoGenerateFilename() {
+      const nameInput = document.querySelector('#add-project input[name="projectName"]');
+      if (nameInput) {
+        const name = nameInput.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const small = document.getElementById('filename-preview');
+        if (small && name) small.textContent = `HTML: ${name}.html`;
+      }
+    }
+
+    function autoGenerateExhibFilename() {
+      const nameInput = document.querySelector('#add-exhib input[name="exhibName"]');
+      if (nameInput) {
+        const name = nameInput.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const small = document.getElementById('exhib-filename-preview');
+        if (small && name) small.textContent = `HTML: ${name}.html`;
+      }
+    }
+
+    // ==================== ADD PROJECT ====================
+    el('add-project').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const thumbFile = e.target.thumbFile.files[0];
+      const projectName = e.target.projectName.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const title = e.target.title.value.trim();
+      const description = e.target.description.value.trim();
+
+      if (!thumbFile || !projectName || !title || !description) {
+        return showMessage('project-result', 'Fill all required fields', 'error');
+      }
+
+      try {
+        // 1. Upload thumbnail
+        const uploadForm = new FormData();
+        uploadForm.append('file', thumbFile);
+        const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
+        const uploadData = await uploadRes.json();
+        if (!uploadData.path) {
+          return showMessage('project-result', `Upload failed: ${uploadData.error}`, 'error');
+        }
+        const thumbPath = uploadData.path;
+
+        // 2. Create project
+        const res = await fetch('/api/add-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: projectName, title, description, thumb: thumbPath, page: `projects/${projectName}.html` })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showMessage('project-result', `✅ Project "${title}" added successfully!`, 'success');
+          e.target.reset();
+          loadContent();
+        } else {
+          showMessage('project-result', `❌ Error: ${j.error || 'Unknown error'}`, 'error');
+        }
+      } catch (err) {
+        showMessage('project-result', `❌ Error: ${err.message}`, 'error');
+      }
+    });
+
+    // ==================== ADD PROJECT PHOTO ====================
+    el('add-photo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const photoFile = e.target.photoFile.files[0];
+      const projectId = e.target.projectId.value.trim();
+
+      if (!photoFile || !projectId) {
+        return showMessage('photo-result', 'Select file and project', 'error');
+      }
+
+      try {
+        // 1. Upload photo
+        const uploadForm = new FormData();
+        uploadForm.append('file', photoFile);
+        const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
+        const uploadData = await uploadRes.json();
+        if (!uploadData.path) {
+          return showMessage('photo-result', `Upload failed: ${uploadData.error}`, 'error');
+        }
+        const photoPath = uploadData.path;
+
+        // 2. Add photo to project
+        const res = await fetch('/api/add-project-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId, path: photoPath })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showMessage('photo-result', `✅ Photo added to project!`, 'success');
+          e.target.reset();
+          loadContent();
+        } else {
+          showMessage('photo-result', `❌ Error: ${j.error || 'Unknown error'}`, 'error');
+        }
+      } catch (err) {
+        showMessage('photo-result', `❌ Error: ${err.message}`, 'error');
+      }
+    });
+
+    // ==================== ADD EXHIBITION ====================
+    el('add-exhib').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const thumbFile = e.target.thumbFile.files[0];
+      const exhibName = e.target.exhibName.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const title = e.target.title.value.trim();
+      const description = e.target.description.value.trim();
+
+      if (!thumbFile || !exhibName || !title || !description) {
+        return showMessage('exhib-result', 'Fill all required fields', 'error');
+      }
+
+      try {
+        // 1. Upload thumbnail
+        const uploadForm = new FormData();
+        uploadForm.append('file', thumbFile);
+        const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
+        const uploadData = await uploadRes.json();
+        if (!uploadData.path) {
+          return showMessage('exhib-result', `Upload failed: ${uploadData.error}`, 'error');
+        }
+        const thumbPath = uploadData.path;
+
+        // 2. Create exhibition
+        const res = await fetch('/api/add-exhibition', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: exhibName, title, description, thumb: thumbPath, page: `exhibitions/${exhibName}.html` })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showMessage('exhib-result', `✅ Exhibition "${title}" added successfully!`, 'success');
+          e.target.reset();
+          loadContent();
+        } else {
+          showMessage('exhib-result', `❌ Error: ${j.error || 'Unknown error'}`, 'error');
+        }
+      } catch (err) {
+        showMessage('exhib-result', `❌ Error: ${err.message}`, 'error');
+      }
+    });
+
+    // ==================== ADD EXHIBITION PHOTO ====================
+    el('add-exhib-photo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const photoFile = e.target.photoFile.files[0];
+      const exhibitionId = e.target.exhibitionId.value.trim();
+
+      if (!photoFile || !exhibitionId) {
+        return showMessage('exhib-photo-result', 'Select file and exhibition', 'error');
+      }
+
+      try {
+        // 1. Upload photo
+        const uploadForm = new FormData();
+        uploadForm.append('file', photoFile);
+        const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
+        const uploadData = await uploadRes.json();
+        if (!uploadData.path) {
+          return showMessage('exhib-photo-result', `Upload failed: ${uploadData.error}`, 'error');
+        }
+        const photoPath = uploadData.path;
+
+        // 2. Add photo to exhibition
+        const res = await fetch('/api/add-exhibition-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exhibitionId, path: photoPath })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showMessage('exhib-photo-result', `✅ Photo added to exhibition!`, 'success');
+          e.target.reset();
+          loadContent();
+        } else {
+          showMessage('exhib-photo-result', `❌ Error: ${j.error || 'Unknown error'}`, 'error');
+        }
+      } catch (err) {
+        showMessage('exhib-photo-result', `❌ Error: ${err.message}`, 'error');
+      }
+    });
+
+    // ==================== HELPERS ====================
+    async function deleteProject(id) {
+      if (!confirm(`Delete project "${id}"?`)) return;
+      const res = await fetch('/api/delete-project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const j = await res.json();
+      if (j.ok) {
+        showMessage('projects-loading', `✅ Project deleted`, 'success');
+        loadContent();
+      } else {
+        showMessage('projects-loading', `❌ Delete failed: ${j.error}`, 'error');
+      }
+    }
+
+    async function deleteExhibition(id) {
+      if (!confirm(`Delete exhibition "${id}"?`)) return;
+      const res = await fetch('/api/delete-exhibition', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const j = await res.json();
+      if (j.ok) {
+        showMessage('exhibitions-loading', `✅ Exhibition deleted`, 'success');
+        loadContent();
+      } else {
+        showMessage('exhibitions-loading', `❌ Delete failed: ${j.error}`, 'error');
+      }
+    }
+
+    async function loadContent() {
+      try {
+        const res = await fetch('/api/content');
+        const data = await res.json();
+
+        // Update project selector
+        const projectSelect = el('add-photo').querySelector('select[name="projectId"]');
+        projectSelect.innerHTML = '';
+        data.projects.forEach(p => {
+          const o = document.createElement('option');
+          o.value = p.id;
+          o.textContent = p.title;
+          projectSelect.appendChild(o);
+        });
+
+        // Update exhibition selector
+        const exhibSelect = el('add-exhib-photo').querySelector('select[name="exhibitionId"]');
+        exhibSelect.innerHTML = '';
+        (data.exhibitions || []).forEach(x => {
+          const o = document.createElement('option');
+          o.value = x.id;
+          o.textContent = x.title || x.id;
+          exhibSelect.appendChild(o);
+        });
+
+        // Render projects list
+        const projectsList = el('projects-list');
+        projectsList.innerHTML = '';
+        data.projects.forEach(p => {
+          const photos = (data.projectPhotos && data.projectPhotos[p.id]) || [];
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <div class="project-title">${p.title}</div>
+            <div class="project-meta">ID: ${p.id} | ${photos.length} photos</div>
+            <div class="project-actions">
+              <button onclick="window.open('../${p.page}', '_blank')" class="secondary">View</button>
+              <button onclick="deleteProject('${p.id}')" class="danger">Delete</button>
+            </div>
+            <div class="photo-manager">
+              <h3>📸 Photos (${photos.length})</h3>
+              ${photos.length === 0 ? '<div class="no-photos">No photos yet. Upload from "Add Photo to Project" section above.</div>' : `
+                <div class="photos-list" data-project-id="${p.id}">
+                  ${photos.map((photo, idx) => `
+                    <div class="photo-item" draggable="true" data-photo="${photo}" data-index="${idx}">
+                      <img src="../${photo}" alt="Photo" onerror="this.src='data:image/svg+xml,%3Csvg%3E%3C/svg%3E'" />
+                      <div class="photo-actions">
+                        <button onclick="deleteProjectPhoto('${p.id}', '${photo}')" class="danger" title="Delete">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          `;
+          projectsList.appendChild(li);
+        });
+        el('projects-loading').style.display = 'none';
+        setupPhotoDragAndDrop();
+
+        // Render exhibitions list
+        const exhibitionsList = el('exhibitions-list');
+        exhibitionsList.innerHTML = '';
+        (data.exhibitions || []).forEach(e => {
+          const photos = (data.exhibitionPhotos && data.exhibitionPhotos[e.id]) || [];
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <div class="project-title">${e.title}</div>
+            <div class="project-meta">ID: ${e.id} | ${photos.length} photos</div>
+            <div class="project-actions">
+              <button onclick="window.open('../${e.page}', '_blank')" class="secondary">View</button>
+              <button onclick="deleteExhibition('${e.id}')" class="danger">Delete</button>
+            </div>
+            <div class="photo-manager">
+              <h3>📸 Photos (${photos.length})</h3>
+              ${photos.length === 0 ? '<div class="no-photos">No photos yet. Upload from "Add Photo to Exhibition" section above.</div>' : `
+                <div class="photos-list" data-exhibition-id="${e.id}">
+                  ${photos.map((photo, idx) => `
+                    <div class="photo-item" draggable="true" data-photo="${photo}" data-index="${idx}">
+                      <img src="../${photo}" alt="Photo" onerror="this.src='data:image/svg+xml,%3Csvg%3E%3C/svg%3E'" />
+                      <div class="photo-actions">
+                        <button onclick="deleteExhibitionPhoto('${e.id}', '${photo}')" class="danger" title="Delete">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          `;
+          exhibitionsList.appendChild(li);
+        });
+        el('exhibitions-loading').style.display = 'none';
+        setupPhotoDragAndDrop();
+      } catch (e) { 
+        console.error(e); 
+      }
+    }
+    loadContent();
+
+    // Event listener for project name input
+    document.querySelector('#add-project input[name="projectName"]').addEventListener('input', autoGenerateFilename);
+    
+    // Event listener for exhibition name input
+    document.querySelector('#add-exhib input[name="exhibName"]').addEventListener('input', autoGenerateExhibFilename);
+
+    // ==================== DELETE PHOTO ====================
+    window.deleteProjectPhoto = async function(projectId, photoPath) {
+      if (!confirm('Delete this photo?')) return;
+      try {
+        const res = await fetch('/api/delete-project-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId, path: photoPath })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showMessage('photo-result', '✅ Photo deleted!', 'success');
+          loadContent();
+        } else {
+          showMessage('photo-result', `❌ Error: ${j.error}`, 'error');
+        }
+      } catch (err) {
+        showMessage('photo-result', `❌ Error: ${err.message}`, 'error');
+      }
+    }
+
+    window.deleteExhibitionPhoto = async function(exhibitionId, photoPath) {
+      if (!confirm('Delete this photo?')) return;
+      try {
+        const res = await fetch('/api/delete-exhibition-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exhibitionId, path: photoPath })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          showMessage('exhib-photo-result', '✅ Photo deleted!', 'success');
+          loadContent();
+        } else {
+          showMessage('exhib-photo-result', `❌ Error: ${j.error}`, 'error');
+        }
+      } catch (err) {
+        showMessage('exhib-photo-result', `❌ Error: ${err.message}`, 'error');
+      }
+    }
+
+    // ==================== DRAG AND DROP REORDER ====================
+    let draggedItem = null;
+    let dragSource = null;
+    let dragCounter = 0;
+
+    function setupPhotoDragAndDrop() {
+      const photoItems = document.querySelectorAll('.photo-item');
+      
+      photoItems.forEach(item => {
+        item.addEventListener('dragstart', (e) => {
+          draggedItem = item;
+          dragSource = item.closest('.photos-list');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/html', item.innerHTML);
+          
+          // Add visual feedback with delay for smooth animation
+          setTimeout(() => {
+            item.classList.add('dragging');
+          }, 0);
+        });
+
+        item.addEventListener('dragend', (e) => {
+          item.classList.remove('dragging');
+          photoItems.forEach(i => {
+            i.classList.remove('drag-over-left');
+            i.classList.remove('drag-over-right');
+          });
+          draggedItem = null;
+          dragCounter = 0;
+        });
+
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          
+          if (draggedItem && draggedItem !== item && dragSource === item.closest('.photos-list')) {
+            // Get the position relative to the item
+            const rect = item.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const isLeftHalf = x < rect.width / 2;
+            
+            // Remove both classes
+            item.classList.remove('drag-over-left', 'drag-over-right');
+            
+            // Add appropriate class based on which half is being hovered
+            if (isLeftHalf) {
+              item.classList.add('drag-over-left');
+            } else {
+              item.classList.add('drag-over-right');
+            }
+          }
+        });
+
+        item.addEventListener('dragleave', (e) => {
+          // Only remove if truly leaving the item
+          if (e.target === item) {
+            item.classList.remove('drag-over-left');
+            item.classList.remove('drag-over-right');
+          }
+        });
+
+        item.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          item.classList.remove('drag-over-left');
+          item.classList.remove('drag-over-right');
+          
+          if (!draggedItem || draggedItem === item || dragSource !== item.closest('.photos-list')) return;
+          
+          const container = item.closest('.photos-list');
+          const projectId = container.dataset.projectId;
+          const exhibitionId = container.dataset.exhibitionId;
+          
+          // Reorder items in DOM smoothly
+          const allItems = Array.from(container.querySelectorAll('.photo-item'));
+          const draggedIndex = allItems.indexOf(draggedItem);
+          const targetIndex = allItems.indexOf(item);
+          
+          if (draggedIndex < targetIndex) {
+            item.parentNode.insertBefore(draggedItem, item.nextSibling);
+          } else {
+            item.parentNode.insertBefore(draggedItem, item);
+          }
+          
+          draggedItem.classList.remove('dragging');
+          
+          // Get new order
+          const newOrder = Array.from(container.querySelectorAll('.photo-item')).map(el => el.dataset.photo);
+          
+          // Save to server with better error handling
+          try {
+            const endpoint = projectId ? '/api/reorder-project-photos' : '/api/reorder-exhibition-photos';
+            const body = projectId 
+              ? { projectId, photos: newOrder }
+              : { exhibitionId, photos: newOrder };
+            
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            });
+            const j = await res.json();
+            if (!j.ok) {
+              showMessage('photo-result', `❌ Reorder failed: ${j.error}`, 'error');
+              loadContent(); // reload on error
+            } else {
+              // Show brief success feedback without blocking UI
+              const tempMsg = document.createElement('div');
+              tempMsg.className = 'success';
+              tempMsg.style.position = 'fixed';
+              tempMsg.style.top = '20px';
+              tempMsg.style.right = '20px';
+              tempMsg.style.zIndex = '10000';
+              tempMsg.textContent = '✅ Photos reordered!';
+              document.body.appendChild(tempMsg);
+              setTimeout(() => tempMsg.remove(), 2000);
+            }
+          } catch (err) {
+            showMessage('photo-result', `❌ Error: ${err.message}`, 'error');
+            loadContent();
+          }
+          
+          draggedItem = null;
+          dragSource = null;
+        });
+      });
+    }
+  </script>
+</body>
+</html>

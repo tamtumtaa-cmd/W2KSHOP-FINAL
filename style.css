@@ -1,0 +1,498 @@
+/* ==================== Base ==================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #fff;
+    color: #000;
+}
+
+/* ==================== Layout Container ==================== */
+.site-wrapper {
+    max-width: min(2000px, 100%); /* control site width without overflow */
+    margin: 0 auto;    /* center horizontally */
+    /* Reduced top padding to match the design with topbar */
+    padding: 40px 0 0;   /* top 40, no side padding; inner containers handle margins */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* sticky footer layout */
+}
+
+/* Allow main content to grow and push footer to bottom */
+main { flex: 1 0 auto; }
+
+.site-footer {
+    padding: 22px 0;
+    border-top: 1px solid #000;
+    margin-top: auto; /* stick to bottom in flex layout */
+    text-align: center;
+    font-size: 13px;
+    color: #333;
+}
+
+@media (max-width: 700px) {
+    .site-footer { font-size: 12px; padding: 16px 0; }
+}
+
+/* (topbar removed — prototype chrome not part of site design) */
+
+/* ==================== Borders ==================== */
+.border-bottom { border-bottom: 1px solid #000; }
+.border-top { border-top: 1px solid #000; }
+.border-all { border: 1px solid #000; }
+
+/* ==================== Navbar ==================== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 32px; /* container side gutter */
+    width: 100%;
+}
+
+/* Remove the visible divider under the navbar site-wide */
+.navbar.border-bottom { border-bottom: none; }
+
+/* Ensure logo is black and not underlined */
+.logo a, .logo a:link, .logo a:visited, .logo a:hover {
+    color: #000;
+    text-decoration: none;
+}
+/* Remove focus outline for logo link (visual only) */
+.logo a:focus,
+.logo a:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+.logo-main { color: #000; }
+.logo-sub { color: #333; text-decoration: none; }
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #000;
+    text-transform: uppercase;
+    font-size: 13px;
+}
+
+/* ==================== Logo ==================== */
+.logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+.logo-main {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 700;
+    font-variation-settings: 'wght' 700;
+    font-synthesis: none;
+    font-size: 34px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.logo-sub {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    color: #666;
+    text-transform: capitalize;
+    margin-top: 2px;
+}
+
+/* ensure logo text stacks on two lines */
+.logo-main, .logo-sub {
+    display: block;
+    line-height: 1;
+}
+/* Make the brand name responsive (smaller) */
+.logo-main { font-size: clamp(20px, 2.5vw, 30px); }
+.logo-sub { margin-top: 4px; font-size: clamp(12px, 1.5vw, 16px); color: #666; }
+
+/* ==================== Grid (Projects) ==================== */
+/* ==================== Grid (Projects) ==================== */
+/* Category tabs that sit above the homepage grid */
+.category-tabs {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 32px 0; /* align with grid gutters */
+    border-bottom: 1px solid #e6e6e6;
+}
+.category-tabs .tabs-inner { display:flex; gap:18px; align-items:center; }
+.category-tabs .tab {
+    text-decoration: none;
+    color: #666;
+    font-size: 13px;
+    padding: 8px 6px 12px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px; /* sit the border on top of the subtle baseline */
+}
+.category-tabs .tab.active { color: #000; border-bottom-color: #000; font-weight:600; padding-bottom:10px; }
+.category-tabs .tab:focus,
+.category-tabs .tab:active { outline: none; box-shadow: none; }
+
+/* Navbar links: remove underlines and focus outlines */
+.nav-links a,
+.nav-links a:visited,
+.nav-links a:hover,
+.nav-links a:focus {
+    text-decoration: none;
+    color: inherit;
+}
+.nav-links a:focus { outline: none; box-shadow: none; }
+
+
+/* Homepage (index) grid: centered container aligned to navbar */
+.grid-container {
+    display: grid;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 48px 32px 24px; /* top 48 under navbar, 32 side gutters */
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px; /* index grid gap */
+    justify-items: center; /* ensure thumbnails are centered in their grid tracks */
+}
+/* Ensure homepage thumbnails have no extra top/bottom space: crop to uniform ratio */
+body:not(.project-page) .grid-container .image-wrapper {
+    aspect-ratio: 3 / 2;      /* pick a balanced landscape ratio for thumbs */
+}
+body:not(.project-page) .grid-container .image-wrapper img {
+    height: 100%;
+    object-fit: cover;        /* crop any built-in padding/letterboxing inside images */
+}
+
+
+/* Project pages: clean grid (no masonry), centered images on white cards */
+.project-page .grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px; /* project grid gap */
+    padding: 0 32px 56px; /* 32 side gutters, 56 bottom spacing */
+    align-items: center;
+    justify-content: center;
+    justify-items: center; /* center items within their tracks so mismatched sizes look balanced */
+}
+.project-page .grid-item {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.project-page .image-wrapper {
+    /* Preserve natural image aspect ratio on project pages (no forced square) */
+    overflow: visible;
+    display: block;
+    background: #fff;
+    padding: 6px; /* small consistent padding around images */
+}
+.project-page .image-wrapper {
+    display: flex;
+    align-items: center; /* vertically center images inside wrappers */
+    justify-content: center; /* horizontally center */
+}
+.project-page .image-wrapper img {
+    /* Keep the image at its natural aspect, max-width to container */
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Project header container aligns with navbar */
+.project-header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 56px 32px 24px; /* match grid container gutters */
+    text-align: left;
+    width: 100%;
+    display: flex;           /* prevent any centering by layout engines */
+    flex-direction: column;
+    align-items: flex-start;  /* anchor children to left */
+}
+
+/* Project grid uses the same centered container */
+.project-page .grid-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px 56px;
+}
+
+/* ==================== About page specifics ==================== */
+.about-grid { display:grid; grid-template-columns: 180px 1fr; gap:24px; align-items:start; max-width:1000px; margin:0 auto; padding:0 32px; }
+.about-grid img.profile { width:160px; height:160px; object-fit:cover; border-radius:6px; display:block; }
+.about-grid .profile-cta { margin-top:12px; font-size:13px; color:#333; }
+.team-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-top:12px; }
+.team-card { border:1px solid #000; padding:12px; font-size:13px; background:#fff; }
+.fact-list { margin-left:18px; font-size:13px; }
+@media (max-width:900px) {
+    .about-grid { grid-template-columns: 1fr; padding:0 20px; }
+    .team-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width:480px) {
+    .team-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== About / Contact panels ===== */
+.about-card {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 28px;
+    border: 1px solid #e6e6e6;
+    background: #fff;
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+.about-card img { width:160px; height:160px; object-fit:cover; border-radius:6px; }
+.about-card .meta { color:#666; font-size:13px; margin-top:6px; }
+
+.contact-panel {
+    max-width:700px;
+    margin:40px auto;
+    padding:24px;
+    border:1px solid #e6e6e6;
+}
+.contact-panel form { display:grid; gap:12px; }
+.contact-panel input[type="text"], .contact-panel input[type="email"], .contact-panel textarea {
+    width:100%; padding:10px; border:1px solid #ddd; font-size:14px; background: #fff;
+}
+.contact-panel textarea { resize: none; }
+.contact-panel button { padding:12px 32px; border:1px solid #000; background:#fff; cursor:pointer; font-size:13px; font-weight:500; letter-spacing:0.3px; transition:all 0.2s ease; }
+.contact-panel button:hover { background:#000; color:#fff; }
+.contact-panel button:active { transform:scale(0.98); }
+
+/* Keep overlays visible on homepage but hide them on exhibitions and project pages */
+.grid-container .overlay { opacity: 0.95; }
+.project-page .image-wrapper .overlay, .pages-exhibitions .image-wrapper .overlay { display: none !important; }
+@media (max-width: 1100px) {
+    .project-page .grid-container { grid-template-columns: repeat(2, minmax(180px, 420px)); gap: 24px; }
+    .project-page .grid-item { min-height: 0; }
+}
+@media (max-width: 700px) {
+    .project-page .grid-container { grid-template-columns: 1fr; gap: 20px; }
+    .project-page .grid-item { min-height: 0; }
+}
+
+/* Hide native browser scrollbars but keep scrolling functional */
+html {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+html::-webkit-scrollbar { display: none; } /* WebKit */
+
+/* Minimal scroll-to-top button */
+.scroll-top {
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background: #fff;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0; /* hide any text fallback */
+    border: 1px solid rgba(0,0,0,0.08);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .18s ease, transform .18s ease, box-shadow .15s ease;
+    z-index: 9999;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.scroll-top:hover { box-shadow: 0 10px 24px rgba(0,0,0,0.10); transform: translateY(-2px); }
+.scroll-top svg { display:block; width:18px; height:18px; }
+.scroll-top svg path { stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scroll-top.visible { opacity: 1; transform: translateY(0); }
+
+
+/* Each grid entry is a card: square thumbnail on top, caption below */
+/* Backwards-compatibility for existing HTML: keep image wrapper square and show title below */
+
+/* Make each grid item a square card (image + caption together = square) */
+.grid-item {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    border: none; /* remove outline border for photos */
+}
+
+.image-wrapper {
+    position: relative;
+    width: 100%;
+    /* image-wrapper sizes to the image to keep overlay on the photo only */
+    flex: 0 0 auto;
+    min-height: 0; /* allow flex children to shrink correctly */
+    overflow: hidden;
+    background: #fff; /* match site background */
+    line-height: 0; /* remove inline-image baseline gap */
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: auto; /* preserve natural aspect ratio */
+    display: block;
+}
+
+/* If an image is placed directly inside a .grid-item (project gallery pages),
+   show it full-width and keep its natural aspect ratio. This does not affect
+   thumbnails inside .image-wrapper (they use .image-wrapper img selector). */
+.grid-item > img {
+    /* direct images inside .grid-item (project galleries) should fill the
+       available width while keeping their natural aspect ratio */
+    width: 100%;
+    height: auto;
+    display: block;
+    flex: 0 0 auto;
+}
+
+/* ensure overlay inside image-wrapper works on hover */
+.image-wrapper .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    color: #fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+.grid-item:hover .image-wrapper .overlay { opacity: 1; }
+
+/* Style the span text inside the overlay */
+.overlay span {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+    font-size: 16px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    max-width: 85%;
+    line-height: 1.2;
+}
+
+/* Disable overlays on actual project pages (show plain photos only) */
+.project-page .image-wrapper .overlay { display: none !important; }
+
+/* Remove borders on items inside the grid to make images flush */
+.grid-container .border-all { border: none; }
+
+/* Remove any padding inside homepage thumbnails so overlay touches image edges */
+body:not(.project-page) .grid-container .grid-item { padding: 0; }
+body:not(.project-page) .grid-container .image-wrapper { padding: 0; background: transparent; }
+
+/* ==================== Item Info ==================== */
+.item-info {
+    padding: 12px 15px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    flex: 0 0 auto; /* caption occupies its natural height */
+}
+
+/* Hide captions under photos on grid pages; title will appear on hover */
+.grid-container .item-info { display: none; }
+
+/* ==================== Project Detail Specifics ==================== */
+
+.project-header h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+/* force header and meta content left-aligned regardless of inherited center rules */
+.project-header,
+.project-header * {
+    text-align: left !important;
+}
+
+.details-meta {
+    text-align: left; /* force left alignment for meta block */
+}
+.details-meta p {
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 600; /* bold values by default */
+}
+.details-meta p strong { font-weight: 400; } /* keep labels normal */
+
+/* ensure header elements cannot center themselves via auto margins */
+.project-header h1,
+.project-header .details-meta {
+    display: block;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 1100px) {
+    /* Narrow sides and use 2 columns between 901–1100px */
+    .site-wrapper { padding: 64px 0 0; }
+    .navbar { padding: 16px 24px; }
+    .grid-container { padding: 40px 24px 20px; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .project-page .grid-container { padding: 0 24px 48px; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+    .project-header { padding: 48px 24px 20px; }
+}
+
+@media (max-width: 900px) {
+    .grid-container { grid-template-columns: 1fr; padding: 32px 20px 16px; gap: 20px; }
+    .project-page .grid-container { grid-template-columns: 1fr; padding: 0 20px 40px; gap: 24px; }
+    .navbar { flex-direction: column; gap: 16px; padding: 16px 20px; }
+    .site-wrapper { padding: 56px 0 0; }
+    .project-header { padding: 40px 20px 16px; }
+}
+
+@media (max-width: 640px) {
+    /* Small tablets/phablets */
+    .site-wrapper { padding: 48px 0 0; }
+}
+
+@media (max-width: 480px) {
+    /* Phones */
+    .site-wrapper { padding: 40px 0 0; }
+    .navbar { padding: 14px 16px; }
+    .grid-container { padding: 28px 16px 14px; gap: 16px; }
+    .project-page .grid-container { padding: 0 16px 32px; gap: 20px; }
+    .project-header { padding: 28px 16px 12px; }
+}
+/* Page section wrapper to align headings with navbar */
+.page-section { padding: 40px 0; }
+.page-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.about-inner h1 { max-width: 1000px; margin: 0 auto 28px; }
+@media (max-width:900px) {
+    .about-inner h1 { max-width: 100%; margin-left: 0; margin-right: 0; }
+}
+
+/* Link and CTA adjustments to avoid default purple links */
+a, a:link, a:visited { color: #000; text-decoration: none; }
+a:hover, a:focus { color: #8B6A3F; text-decoration: underline; }
+
+/* Subtle bordered call-to-action */
+a.cta { display:inline-block; padding:8px 12px; border:1px solid #000; color:#000; text-decoration:none; }
+a.cta:hover { background:#f6efe1; border-color:#cbb17d; color:#000; }
+
+/* Reduce emphasis of link focus outlines for visual consistency */
+a:focus { outline: 2px solid rgba(139,106,63,0.15); outline-offset:2px; }
+
+/* Responsive heading spacing */
+@media (max-width:900px) {
+    .page-inner h1 { margin-bottom: 20px; }
+}
