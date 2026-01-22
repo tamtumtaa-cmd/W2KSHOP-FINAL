@@ -243,16 +243,20 @@ body:not(.project-page) .grid-container .image-wrapper img {
 .about-card {
     max-width: 900px;
     margin: 40px auto;
-    padding: 28px;
-    border: 1px solid #e6e6e6;
-    background: #fff;
+    padding: 0;
+    border: none;
+    background: transparent;
     display: grid;
     grid-template-columns: 160px 1fr;
-    gap: 24px;
+    gap: 32px;
     align-items: start;
 }
 .about-card img { width:160px; height:160px; object-fit:cover; border-radius:6px; }
 .about-card .meta { color:#666; font-size:13px; margin-top:6px; }
+.about-content { display: flex; flex-direction: column; gap: 16px; }
+.about-content p { line-height: 1.6; color: #333; font-size: 15px; margin: 0; }
+.contact-link { display: inline-block; margin-top: 8px; padding: 12px 32px; border: 1px solid #000; background: #fff; color: #000; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 500; letter-spacing: 0.3px; transition: all 0.2s ease; width: fit-content; }
+.contact-link:hover { background: #000; color: #fff; }
 
 .contact-panel {
     max-width:700px;
