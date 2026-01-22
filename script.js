@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Contact form handler using FormSubmit.co (free, no registration needed)
     // Change RECIPIENT_EMAIL to any email address you want to receive messages on
-    const RECIPIENT_EMAIL = 'ladoshonia@gmail.com'; // <-- change this to your email
+    const RECIPIENT_EMAIL = 'tamtamodebadzee@gmail.com'; // <-- change this to your email
 
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
